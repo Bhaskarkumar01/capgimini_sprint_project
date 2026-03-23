@@ -1,0 +1,75 @@
+# Pollution Data Pipeline Configuration
+
+# Data paths
+data:
+  raw_data_path: "data/raw/pollution_raw.csv"
+  cleaned_data_path: "data/cleaned/pollution_cleaned.csv"
+  processed_data_path: "data/processed/analytics_dataset.csv"
+  audit_log_path: "data/audit/audit_trail.csv"
+
+# Cleaning parameters
+cleaning:
+  datetime_column: "timestamp"
+  pollutant_columns:
+    - pm25
+    - pm10
+    - no2
+    - so2
+    - co
+    - o3
+  
+  # Outlier detection
+  outlier_detection:
+    method: "iqr"
+    threshold: 1.5
+  
+  # Status standardization
+  status_column: "facility_status"
+  valid_statuses:
+    - operational
+    - maintenance
+    - offline
+
+# Transformation parameters
+transformation:
+  # AQI calculation
+  aqi:
+    calculation_method: "simplified"
+  
+  # Emission load
+  emission_load:
+    weights:
+      pm25: 2.0
+      pm10: 1.5
+      no2: 1.0
+      so2: 1.2
+      co: 0.5
+      o3: 1.8
+  
+  # Compliance
+  compliance_standards:
+    pm25: 35
+    pm10: 50
+    no2: 200
+    so2: 125
+    co: 10000
+    o3: 100
+  
+  # Rolling metrics
+  rolling_metrics:
+    window_size: 24
+    metrics:
+      - rolling_average
+      - rolling_std
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  log_file: "logs/pipeline.log"
+
+# Pipeline execution
+pipeline:
+  batch_size: 1000
+  validate_data: true
+  save_intermediate: false
